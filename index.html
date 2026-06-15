@@ -1,0 +1,590 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{min-height:600px;background:var(--color-background-tertiary);padding:0}
+.screen{display:none}
+.screen.active{display:block}
+
+/* LOGIN */
+.login-wrap{min-height:600px;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:2rem;width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.login-logo .icon-wrap{width:56px;height:56px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-logo .icon-wrap i{font-size:26px;color:#0F6E56}
+.login-logo h1{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.login-logo p{font-size:13px;color:var(--color-text-secondary);margin-top:4px}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:13px;color:var(--color-text-secondary);margin-bottom:6px}
+.form-group select, .form-group input{width:100%;padding:8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:14px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-group input[type=password]{letter-spacing:2px}
+.btn-primary{width:100%;padding:10px;background:#0F6E56;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;margin-top:0.5rem}
+.btn-primary:hover{background:#085041}
+.err-msg{font-size:12px;color:var(--color-text-danger);margin-top:8px;text-align:center;min-height:16px}
+
+/* TOP NAV */
+.topnav{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.topnav-left{display:flex;align-items:center;gap:10px}
+.topnav-left i{font-size:20px;color:#0F6E56}
+.topnav-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.topnav-right{display:flex;align-items:center;gap:12px}
+.user-badge{font-size:13px;color:var(--color-text-secondary)}
+.btn-logout{font-size:13px;color:var(--color-text-secondary);background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 12px;cursor:pointer}
+.btn-logout:hover{background:var(--color-background-secondary)}
+
+/* MAIN CONTENT */
+.main{padding:1.5rem;max-width:900px;margin:0 auto}
+.section-title{font-size:14px;font-weight:500;color:var(--color-text-secondary);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em}
+
+/* CLOCK IN CARD */
+.clock-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem;margin-bottom:1.5rem}
+.clock-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem}
+.clock-info h2{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.clock-info p{font-size:13px;color:var(--color-text-secondary);margin-top:2px}
+.status-badge{font-size:12px;padding:4px 12px;border-radius:var(--border-radius-md);font-weight:500}
+.status-off{background:#F1EFE8;color:#5F5E5A}
+.status-on{background:#E1F5EE;color:#0F6E56}
+.status-ot{background:#FAEEDA;color:#854F0B}
+.shift-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.opt-row{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.check-label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--color-text-primary);cursor:pointer}
+.check-label input{width:16px;height:16px;accent-color:#0F6E56}
+.clock-actions{display:flex;gap:12px}
+.btn-clockin{flex:1;padding:12px;background:#0F6E56;color:#fff;border:none;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer}
+.btn-clockin:hover{background:#085041}
+.btn-clockout{flex:1;padding:12px;background:#fff;color:#A32D2D;border:1.5px solid #A32D2D;border-radius:var(--border-radius-md);font-size:15px;font-weight:500;cursor:pointer}
+.btn-clockout:hover{background:#FCEBEB}
+.btn-clockin:disabled,.btn-clockout:disabled{opacity:0.3;cursor:not-allowed}
+.current-shift-info{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 1rem;margin-top:1rem;font-size:13px;color:var(--color-text-secondary);display:none}
+.current-shift-info b{color:var(--color-text-primary)}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem}
+.stat-card .label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.stat-card .value{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-card .sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+
+/* HISTORY TABLE */
+.history-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.history-head{padding:1rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.history-head span{font-size:15px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th{padding:8px 1rem;text-align:left;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400;background:var(--color-background-secondary)}
+table td{padding:10px 1rem;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+table tr:last-child td{border-bottom:none}
+.tag{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md);font-weight:500}
+.tag-normal{background:#E1F5EE;color:#0F6E56}
+.tag-ot{background:#FAEEDA;color:#854F0B}
+.tag-special{background:#EEEDFE;color:#3C3489}
+
+/* CM VIEW */
+.cm-filter{display:flex;gap:10px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.cm-filter select{padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
+.staff-mini{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.staff-mini-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#0F6E56;flex-shrink:0}
+.staff-mini-name{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.4}
+.staff-mini-role{font-size:11px;color:var(--color-text-secondary)}
+.mini-bar-wrap{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin:6px 0}
+.mini-bar{height:6px;background:#1D9E75;border-radius:3px}
+.mini-bar.over{background:#EF9F27}
+.staff-mini-hours{font-size:12px;color:var(--color-text-secondary)}
+.staff-mini-hours b{color:var(--color-text-primary)}
+
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.tab{padding:10px 1.25rem;font-size:14px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none}
+.tab.active{color:#0F6E56;border-bottom-color:#0F6E56;font-weight:500}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+</style>
+
+<div class="app" id="app">
+  <!-- LOGIN SCREEN -->
+  <div class="screen active" id="screen-login">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-logo">
+          <div class="icon-wrap"><i class="ti ti-heartbeat" aria-hidden="true"></i></div>
+          <h1>ระบบบันทึกเวลาทำงาน OT</h1>
+          <p>โรงพยาบาล — Hospital OT Tracker</p>
+        </div>
+        <div class="form-group">
+          <label>เลือกผู้ใช้งาน</label>
+          <select id="login-user">
+            <option value="">— กรุณาเลือก —</option>
+            <option value="wilawan">คุณวิลาวัลย์ พรมดอนกลอย (CG)</option>
+            <option value="nantapon">คุณนันทพล สิงห์ประเสริฐ (CG)</option>
+            <option value="punyisa">คุณปุณญิสา ศรีสาร (CG)</option>
+            <option value="mananya">พญ.มนัญญา ภิรมย์ (CM)</option>
+            <option value="suranan">คุณสุรนันท์ กลิ่นศรีสุข (CG)</option>
+            <option value="napavilai">คุณนภาวิไล ดาวตรง (CG)</option>
+            <option value="jareeporn">คุณจรีพร ลาวงค์ (CG)</option>
+            <option value="supattra">คุณสุพัฒตรา แสงบุตร (CG)</option>
+            <option value="pikul">คุณพิกุล คำงาม (CM)</option>
+            <option value="sirirat">คุณศิริรัตน์ ไชยศรีทา (CG)</option>
+            <option value="thongkam">คุณทองคำ รมมนตรี (CM)</option>
+            <option value="yanin">คุณญาณิน สาแก้ว (CG)</option>
+            <option value="janpen">คุณจันทร์เพ็ญ เสียงไพรพันธ์ (CM)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>รหัสผ่าน</label>
+          <input type="password" id="login-pass" placeholder="กรอกรหัสผ่าน" />
+        </div>
+        <div class="err-msg" id="login-err"></div>
+        <button class="btn-primary" onclick="doLogin()"><i class="ti ti-login" aria-hidden="true"></i> เข้าสู่ระบบ</button>
+        <p style="font-size:11px;color:var(--color-text-secondary);text-align:center;margin-top:12px">รหัสผ่านทดสอบ: <b>1234</b></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SCREEN (CG) -->
+  <div class="screen" id="screen-cg">
+    <div class="topnav">
+      <div class="topnav-left">
+        <i class="ti ti-heartbeat" aria-hidden="true"></i>
+        <span class="topnav-title">OT Tracker</span>
+      </div>
+      <div class="topnav-right">
+        <span class="user-badge" id="cg-username"></span>
+        <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i> ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">ชั่วโมงเดือนนี้</div>
+          <div class="value" id="stat-hours">0</div>
+          <div class="sub">เป้าหมาย 316 ชม.</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">OT สะสม</div>
+          <div class="value" id="stat-ot">0</div>
+          <div class="sub">ชั่วโมง</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">เวรที่ทำแล้ว</div>
+          <div class="value" id="stat-shifts">0</div>
+          <div class="sub">เวรในเดือนนี้</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">สถานะตอนนี้</div>
+          <div class="value" style="font-size:14px;padding-top:4px" id="stat-status">ออกงาน</div>
+          <div class="sub" id="stat-shift-type">—</div>
+        </div>
+      </div>
+
+      <div class="clock-card">
+        <div class="clock-top">
+          <div class="clock-info">
+            <h2 id="cg-clock">00:00:00</h2>
+            <p id="cg-date">—</p>
+          </div>
+          <span class="status-badge status-off" id="shift-status-badge">ยังไม่ได้เข้างาน</span>
+        </div>
+        <div class="shift-row">
+          <div class="form-group" style="margin:0">
+            <label>ช่วงเวร</label>
+            <select id="sel-shift">
+              <option value="morning">เวรเช้า (06:00–18:00)</option>
+              <option value="night">เวรกลางคืน (18:00–06:00)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0">
+            <label>ประเภทงาน</label>
+            <select id="sel-type">
+              <option value="normal">ปกติ</option>
+              <option value="ot">OT</option>
+            </select>
+          </div>
+        </div>
+        <div class="opt-row">
+          <label class="check-label"><input type="checkbox" id="chk-watch" /> เฝ้าไข้</label>
+          <label class="check-label"><input type="checkbox" id="chk-er" /> ER/ฉุกเฉิน</label>
+          <label class="check-label"><input type="checkbox" id="chk-consult" /> ปรึกษาพิเศษ</label>
+        </div>
+        <div class="clock-actions">
+          <button class="btn-clockin" id="btn-in" onclick="clockIn()"><i class="ti ti-player-play" aria-hidden="true"></i> เข้างาน</button>
+          <button class="btn-clockout" id="btn-out" onclick="clockOut()" disabled><i class="ti ti-player-stop" aria-hidden="true"></i> ออกงาน</button>
+        </div>
+        <div class="current-shift-info" id="shift-active-info">
+          กำลังทำ: <b id="info-shift">—</b> &nbsp;|&nbsp; เข้างาน: <b id="info-in">—</b> &nbsp;|&nbsp; ประเภท: <b id="info-type">—</b>
+        </div>
+      </div>
+
+      <div class="history-card">
+        <div class="history-head">
+          <span><i class="ti ti-list" aria-hidden="true"></i> ประวัติการทำงานเดือนนี้</span>
+        </div>
+        <table>
+          <thead><tr><th>วันที่</th><th>เวร</th><th>เข้า</th><th>ออก</th><th>ชั่วโมง</th><th>ประเภท</th></tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CM DASHBOARD SCREEN -->
+  <div class="screen" id="screen-cm">
+    <div class="topnav">
+      <div class="topnav-left">
+        <i class="ti ti-heartbeat" aria-hidden="true"></i>
+        <span class="topnav-title">OT Tracker — CM View</span>
+      </div>
+      <div class="topnav-right">
+        <span class="user-badge" id="cm-username"></span>
+        <button class="btn-logout" onclick="doLogout()"><i class="ti ti-logout" aria-hidden="true"></i> ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="main">
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('tab-overview')">ภาพรวมทีม</button>
+        <button class="tab" onclick="switchTab('tab-detail')">รายละเอียด</button>
+        <button class="tab" onclick="switchTab('tab-myshift')">เวรของฉัน</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-overview">
+        <p class="section-title">สถานะพนักงาน CG เดือนนี้</p>
+        <div class="staff-grid" id="staff-grid"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-detail">
+        <div class="cm-filter">
+          <label style="font-size:13px;color:var(--color-text-secondary)">เลือกพนักงาน:</label>
+          <select id="cm-sel-staff" onchange="loadStaffDetail()">
+          </select>
+        </div>
+        <div class="history-card">
+          <div class="history-head"><span>ประวัติการทำงาน</span></div>
+          <table>
+            <thead><tr><th>วันที่</th><th>เวร</th><th>เข้า</th><th>ออก</th><th>ชั่วโมง</th><th>ประเภท</th></tr></thead>
+            <tbody id="cm-detail-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-myshift">
+        <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem">บันทึกเวรของตนเอง (CM ดูข้อมูล CM ด้วยกันไม่ได้)</p>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="label">ชั่วโมงเดือนนี้</div><div class="value" id="cm-stat-hours">0</div><div class="sub">เป้าหมาย 316 ชม.</div></div>
+          <div class="stat-card"><div class="label">OT สะสม</div><div class="value" id="cm-stat-ot">0</div><div class="sub">ชั่วโมง</div></div>
+          <div class="stat-card"><div class="label">เวรที่ทำแล้ว</div><div class="value" id="cm-stat-shifts">0</div><div class="sub">เวร</div></div>
+        </div>
+        <div class="clock-card">
+          <div class="clock-top">
+            <div class="clock-info">
+              <h2 id="cm-clock">00:00:00</h2>
+              <p id="cm-date">—</p>
+            </div>
+            <span class="status-badge status-off" id="cm-shift-status-badge">ยังไม่ได้เข้างาน</span>
+          </div>
+          <div class="shift-row">
+            <div class="form-group" style="margin:0">
+              <label>ช่วงเวร</label>
+              <select id="cm-sel-shift">
+                <option value="morning">เวรเช้า (06:00–18:00)</option>
+                <option value="night">เวรกลางคืน (18:00–06:00)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label>ประเภทงาน</label>
+              <select id="cm-sel-type">
+                <option value="normal">ปกติ</option>
+                <option value="ot">OT</option>
+              </select>
+            </div>
+          </div>
+          <div class="opt-row">
+            <label class="check-label"><input type="checkbox" id="cm-chk-watch" /> เฝ้าไข้</label>
+            <label class="check-label"><input type="checkbox" id="cm-chk-er" /> ER/ฉุกเฉิน</label>
+          </div>
+          <div class="clock-actions">
+            <button class="btn-clockin" id="cm-btn-in" onclick="cmClockIn()"><i class="ti ti-player-play" aria-hidden="true"></i> เข้างาน</button>
+            <button class="btn-clockout" id="cm-btn-out" onclick="cmClockOut()" disabled><i class="ti ti-player-stop" aria-hidden="true"></i> ออกงาน</button>
+          </div>
+          <div class="current-shift-info" id="cm-shift-active-info">
+            กำลังทำ: <b id="cm-info-shift">—</b> &nbsp;|&nbsp; เข้างาน: <b id="cm-info-in">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = {
+  wilawan:  {name:'คุณวิลาวัลย์ พรมดอนกลอย', role:'CG', pass:'1234'},
+  nantapon: {name:'คุณนันทพล สิงห์ประเสริฐ', role:'CG', pass:'1234'},
+  punyisa:  {name:'คุณปุณญิสา ศรีสาร', role:'CG', pass:'1234'},
+  mananya:  {name:'พญ.มนัญญา ภิรมย์', role:'CM', pass:'1234'},
+  suranan:  {name:'คุณสุรนันท์ กลิ่นศรีสุข', role:'CG', pass:'1234'},
+  napavilai:{name:'คุณนภาวิไล ดาวตรง', role:'CG', pass:'1234'},
+  jareeporn:{name:'คุณจรีพร ลาวงค์', role:'CG', pass:'1234'},
+  supattra: {name:'คุณสุพัฒตรา แสงบุตร', role:'CG', pass:'1234'},
+  pikul:    {name:'คุณพิกุล คำงาม', role:'CM', pass:'1234'},
+  sirirat:  {name:'คุณศิริรัตน์ ไชยศรีทา', role:'CG', pass:'1234'},
+  thongkam: {name:'คุณทองคำ รมมนตรี', role:'CM', pass:'1234'},
+  yanin:    {name:'คุณญาณิน สาแก้ว', role:'CG', pass:'1234'},
+  janpen:   {name:'คุณจันทร์เพ็ญ เสียงไพรพันธ์', role:'CM', pass:'1234'}
+};
+
+const SHIFT_LABELS = {morning:'เวรเช้า', night:'เวรกลางคืน'};
+const TYPE_LABELS = {normal:'ปกติ', ot:'OT'};
+
+let currentUser = null;
+let clockInterval = null;
+let shiftActive = false;
+let shiftData = {};
+let cmShiftActive = false;
+let cmShiftData = {};
+
+const sampleData = {
+  wilawan:[
+    {date:'01/06/2568',shift:'เวรเช้า',inTime:'06:02',outTime:'18:05',hours:12,type:'ปกติ',special:''},
+    {date:'03/06/2568',shift:'เวรกลางคืน',inTime:'18:01',outTime:'06:10',hours:12,type:'OT',special:'เฝ้าไข้'},
+    {date:'05/06/2568',shift:'เวรเช้า',inTime:'06:00',outTime:'18:00',hours:12,type:'ปกติ',special:''},
+  ],
+  nantapon:[
+    {date:'01/06/2568',shift:'เวรกลางคืน',inTime:'18:03',outTime:'06:08',hours:12,type:'ปกติ',special:''},
+    {date:'04/06/2568',shift:'เวรเช้า',inTime:'06:01',outTime:'18:00',hours:12,type:'OT',special:''},
+  ],
+  punyisa:[
+    {date:'02/06/2568',shift:'เวรเช้า',inTime:'06:05',outTime:'18:15',hours:12.2,type:'ปกติ',special:'ER/ฉุกเฉิน'},
+  ],
+  suranan:[{date:'01/06/2568',shift:'เวรเช้า',inTime:'06:00',outTime:'18:00',hours:12,type:'ปกติ',special:''}],
+  napavilai:[{date:'02/06/2568',shift:'เวรกลางคืน',inTime:'18:00',outTime:'06:00',hours:12,type:'OT',special:'เฝ้าไข้'}],
+  jareeporn:[],sirirat:[],yanin:[],supattra:[],pikul:[],mananya:[],thongkam:[],janpen:[]
+};
+
+function getInitials(name){
+  const parts = name.replace(/คุณ|พญ\.|นาง|นางสาว/g,'').trim().split(' ');
+  return parts.map(p=>p[0]||'').slice(0,2).join('');
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function doLogin(){
+  const uid = document.getElementById('login-user').value;
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-err');
+  if(!uid){err.textContent='กรุณาเลือกผู้ใช้งาน';return;}
+  if(!pass){err.textContent='กรุณากรอกรหัสผ่าน';return;}
+  if(USERS[uid].pass!==pass){err.textContent='รหัสผ่านไม่ถูกต้อง';return;}
+  err.textContent='';
+  currentUser = uid;
+  if(USERS[uid].role==='CM'){
+    document.getElementById('cm-username').textContent=USERS[uid].name+' (CM)';
+    loadCMDashboard();
+    showScreen('screen-cm');
+    startClock('cm-clock','cm-date');
+    updateCMStats();
+  } else {
+    document.getElementById('cg-username').textContent=USERS[uid].name+' (CG)';
+    showScreen('screen-cg');
+    startClock('cg-clock','cg-date');
+    renderHistory();
+    updateStats();
+  }
+}
+
+function doLogout(){
+  if(shiftActive){
+    if(!confirm('คุณกำลังทำเวรอยู่ ต้องการออกจากระบบจริงหรือไม่?')) return;
+  }
+  clearInterval(clockInterval);
+  shiftActive=false; cmShiftActive=false;
+  currentUser=null;
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-err').textContent='';
+  showScreen('screen-login');
+}
+
+function startClock(clockId, dateId){
+  clearInterval(clockInterval);
+  function update(){
+    const now=new Date();
+    document.getElementById(clockId).textContent=now.toLocaleTimeString('th-TH');
+    document.getElementById(dateId).textContent=now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  }
+  update(); clockInterval=setInterval(update,1000);
+}
+
+function clockIn(){
+  if(shiftActive) return;
+  const shift=document.getElementById('sel-shift').value;
+  const type=document.getElementById('sel-type').value;
+  const watch=document.getElementById('chk-watch').checked;
+  const er=document.getElementById('chk-er').checked;
+  const consult=document.getElementById('chk-consult').checked;
+  const specials=[watch&&'เฝ้าไข้',er&&'ER/ฉุกเฉิน',consult&&'ปรึกษาพิเศษ'].filter(Boolean).join(', ');
+  shiftData={shift,type,inTime:new Date(),specials};
+  shiftActive=true;
+  document.getElementById('btn-in').disabled=true;
+  document.getElementById('btn-out').disabled=false;
+  document.getElementById('sel-shift').disabled=true;
+  document.getElementById('sel-type').disabled=true;
+  const badge=document.getElementById('shift-status-badge');
+  badge.textContent=type==='ot'?'กำลังทำ OT':'กำลังทำงาน';
+  badge.className='status-badge '+(type==='ot'?'status-ot':'status-on');
+  document.getElementById('info-shift').textContent=SHIFT_LABELS[shift];
+  document.getElementById('info-in').textContent=new Date().toLocaleTimeString('th-TH');
+  document.getElementById('info-type').textContent=TYPE_LABELS[type];
+  document.getElementById('shift-active-info').style.display='block';
+  updateStats();
+}
+
+function clockOut(){
+  if(!shiftActive) return;
+  const out=new Date();
+  const hrs=Math.round((out-shiftData.inTime)/36000)/100;
+  const row={
+    date:out.toLocaleDateString('th-TH'),
+    shift:SHIFT_LABELS[shiftData.shift],
+    inTime:shiftData.inTime.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
+    outTime:out.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
+    hours:hrs,
+    type:TYPE_LABELS[shiftData.type],
+    special:shiftData.specials
+  };
+  if(!sampleData[currentUser]) sampleData[currentUser]=[];
+  sampleData[currentUser].unshift(row);
+  shiftActive=false;
+  document.getElementById('btn-in').disabled=false;
+  document.getElementById('btn-out').disabled=true;
+  document.getElementById('sel-shift').disabled=false;
+  document.getElementById('sel-type').disabled=false;
+  document.getElementById('shift-status-badge').textContent='ออกงาน';
+  document.getElementById('shift-status-badge').className='status-badge status-off';
+  document.getElementById('shift-active-info').style.display='none';
+  document.getElementById('chk-watch').checked=false;
+  document.getElementById('chk-er').checked=false;
+  document.getElementById('chk-consult').checked=false;
+  renderHistory(); updateStats();
+}
+
+function renderHistory(){
+  const data=sampleData[currentUser]||[];
+  const tbody=document.getElementById('history-body');
+  if(!data.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--color-text-secondary);padding:1.5rem">ยังไม่มีประวัติการทำงาน</td></tr>';return;}
+  tbody.innerHTML=data.map(r=>`<tr>
+    <td>${r.date}</td>
+    <td>${r.shift}</td>
+    <td>${r.inTime}</td>
+    <td>${r.outTime||'—'}</td>
+    <td>${r.hours} ชม.</td>
+    <td><span class="tag ${r.type==='OT'?'tag-ot':r.special?'tag-special':'tag-normal'}">${r.type}${r.special?' · '+r.special:''}</span></td>
+  </tr>`).join('');
+}
+
+function updateStats(){
+  const data=sampleData[currentUser]||[];
+  const total=data.reduce((s,r)=>s+parseFloat(r.hours),0);
+  const ot=Math.max(0,total-316);
+  document.getElementById('stat-hours').textContent=total.toFixed(1);
+  document.getElementById('stat-ot').textContent=ot.toFixed(1);
+  document.getElementById('stat-shifts').textContent=data.length;
+  document.getElementById('stat-status').textContent=shiftActive?'กำลังทำงาน':'ออกงาน';
+  document.getElementById('stat-shift-type').textContent=shiftActive?(shiftData.type==='ot'?'OT':'ปกติ'):'—';
+}
+
+function loadCMDashboard(){
+  const grid=document.getElementById('staff-grid');
+  const sel=document.getElementById('cm-sel-staff');
+  sel.innerHTML='<option value="">— เลือกพนักงาน —</option>';
+  const cgUsers=Object.entries(USERS).filter(([,v])=>v.role==='CG');
+  grid.innerHTML=cgUsers.map(([uid,u])=>{
+    const data=sampleData[uid]||[];
+    const total=data.reduce((s,r)=>s+parseFloat(r.hours),0);
+    const pct=Math.min(100,Math.round(total/316*100));
+    const over=total>316;
+    sel.innerHTML+=`<option value="${uid}">${u.name}</option>`;
+    return `<div class="staff-mini">
+      <div class="staff-mini-top">
+        <div class="avatar">${getInitials(u.name)}</div>
+        <div><div class="staff-mini-name">${u.name}</div><div class="staff-mini-role">CG</div></div>
+      </div>
+      <div class="mini-bar-wrap"><div class="mini-bar ${over?'over':''}" style="width:${pct}%"></div></div>
+      <div class="staff-mini-hours"><b>${total.toFixed(1)}</b> / 316 ชม. ${over?'<span class="tag tag-ot">OT '+(total-316).toFixed(1)+' ชม.</span>':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadStaffDetail(){
+  const uid=document.getElementById('cm-sel-staff').value;
+  const tbody=document.getElementById('cm-detail-body');
+  if(!uid){tbody.innerHTML='';return;}
+  const data=sampleData[uid]||[];
+  if(!data.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--color-text-secondary);padding:1.5rem">ไม่มีข้อมูล</td></tr>';return;}
+  tbody.innerHTML=data.map(r=>`<tr>
+    <td>${r.date}</td><td>${r.shift}</td><td>${r.inTime}</td>
+    <td>${r.outTime||'—'}</td><td>${r.hours} ชม.</td>
+    <td><span class="tag ${r.type==='OT'?'tag-ot':r.special?'tag-special':'tag-normal'}">${r.type}${r.special?' · '+r.special:''}</span></td>
+  </tr>`).join('');
+}
+
+function cmClockIn(){
+  if(cmShiftActive) return;
+  const shift=document.getElementById('cm-sel-shift').value;
+  const type=document.getElementById('cm-sel-type').value;
+  cmShiftData={shift,type,inTime:new Date()};
+  cmShiftActive=true;
+  document.getElementById('cm-btn-in').disabled=true;
+  document.getElementById('cm-btn-out').disabled=false;
+  document.getElementById('cm-sel-shift').disabled=true;
+  const badge=document.getElementById('cm-shift-status-badge');
+  badge.textContent=type==='ot'?'กำลังทำ OT':'กำลังทำงาน';
+  badge.className='status-badge '+(type==='ot'?'status-ot':'status-on');
+  document.getElementById('cm-info-shift').textContent=SHIFT_LABELS[shift];
+  document.getElementById('cm-info-in').textContent=new Date().toLocaleTimeString('th-TH');
+  document.getElementById('cm-shift-active-info').style.display='block';
+  updateCMStats();
+}
+
+function cmClockOut(){
+  if(!cmShiftActive) return;
+  const out=new Date();
+  const hrs=Math.round((out-cmShiftData.inTime)/36000)/100;
+  const watch=document.getElementById('cm-chk-watch').checked;
+  const er=document.getElementById('cm-chk-er').checked;
+  const specials=[watch&&'เฝ้าไข้',er&&'ER/ฉุกเฉิน'].filter(Boolean).join(', ');
+  const row={
+    date:out.toLocaleDateString('th-TH'),
+    shift:SHIFT_LABELS[cmShiftData.shift],
+    inTime:cmShiftData.inTime.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
+    outTime:out.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}),
+    hours:hrs,type:TYPE_LABELS[cmShiftData.type],special:specials
+  };
+  if(!sampleData[currentUser]) sampleData[currentUser]=[];
+  sampleData[currentUser].unshift(row);
+  cmShiftActive=false;
+  document.getElementById('cm-btn-in').disabled=false;
+  document.getElementById('cm-btn-out').disabled=true;
+  document.getElementById('cm-sel-shift').disabled=false;
+  document.getElementById('cm-shift-status-badge').textContent='ออกงาน';
+  document.getElementById('cm-shift-status-badge').className='status-badge status-off';
+  document.getElementById('cm-shift-active-info').style.display='none';
+  updateCMStats();
+}
+
+function updateCMStats(){
+  const data=sampleData[currentUser]||[];
+  const total=data.reduce((s,r)=>s+parseFloat(r.hours),0);
+  const ot=Math.max(0,total-316);
+  document.getElementById('cm-stat-hours').textContent=total.toFixed(1);
+  document.getElementById('cm-stat-ot').textContent=ot.toFixed(1);
+  document.getElementById('cm-stat-shifts').textContent=data.length;
+}
+
+function switchTab(id){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
