@@ -454,6 +454,32 @@ function clockOut(){
   };
   if(!sampleData[currentUser]) sampleData[currentUser]=[];
   sampleData[currentUser].unshift(row);
+  fetch(
+  "https://script.google.com/macros/s/AKfycby94ic7VP-Hh7O5rb5HBQgXVrW-srarjj4hycmAVUwOBtcy1Na5gZ2pqRGfez_9yGS4/exec",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "text/plain;charset=utf-8"
+    },
+    body: JSON.stringify({
+      user: currentUser,
+      date: row.date,
+      shift: row.shift,
+      inTime: row.inTime,
+      outTime: row.outTime,
+      hours: row.hours,
+      type: row.type,
+      special: row.special
+    }),
+    redirect: "follow"
+  }
+)
+.then(() => {
+  console.log("ส่งข้อมูลไป Google Sheets สำเร็จ");
+})
+.catch(error => {
+  console.error("เกิดข้อผิดพลาด:", error);
+});
   shiftActive=false;
   document.getElementById('btn-in').disabled=false;
   document.getElementById('btn-out').disabled=true;
